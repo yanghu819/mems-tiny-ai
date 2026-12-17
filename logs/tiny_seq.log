@@ -1,0 +1,25 @@
+Timestamp: 2026-12-17 19:48:14 +08
+Platform: macOS-26.1-arm64-arm-64bit-Mach-O | Python 3.13.11 | PyTorch 2.15.0 | Device: cpu
+Dataset: UCI HAR accelerometer-only (total_acc x,y,z) | train=(7352, 3, 128) | test=(2947, 3, 128)
+
+=== Training Super-Tiny Transformer (1L, d=16, 2H, RoPE) | params=2598 | fp32=10392 B (10.15 KB) ===
+  epoch 01/80 | train_loss=0.7217 | train_acc=72.52% | test_acc=80.39% | test_f1=79.21%
+  epoch 10/80 | train_loss=0.1279 | train_acc=94.72% | test_acc=87.95% | test_f1=87.91%
+  epoch 20/80 | train_loss=0.1073 | train_acc=95.32% | test_acc=89.07% | test_f1=89.04%
+  epoch 40/80 | train_loss=0.0805 | train_acc=96.04% | test_acc=87.24% | test_f1=87.25%
+  epoch 60/80 | train_loss=0.0647 | train_acc=96.61% | test_acc=84.93% | test_f1=84.89%
+  epoch 80/80 | train_loss=0.0569 | train_acc=97.18% | test_acc=85.41% | test_f1=85.38%
+  DONE Super-Tiny Transformer (1L, d=16, 2H, RoPE) in 25.27s | FP32=85.41% (10.15 KB) | INT8=85.68% (2.61 KB) | INT4=78.28% (1.37 KB) | INT2=33.25%
+  per-class recall (%): Walking=92.7%, Upstairs=84.1%, Downstairs=94.3%, Sitting=76.2%, Standing=66.5%, Lying=100.0%
+
+=== Training Super-Tiny GDN (Gated DeltaNet, 1L, d=16, 2H) | params=2986 | fp32=11944 B (11.66 KB) ===
+  epoch 01/80 | train_loss=0.7813 | train_acc=71.18% | test_acc=76.08% | test_f1=75.74%
+  epoch 10/80 | train_loss=0.1036 | train_acc=95.38% | test_acc=87.58% | test_f1=87.55%
+  epoch 20/80 | train_loss=0.0776 | train_acc=96.26% | test_acc=87.24% | test_f1=87.09%
+  epoch 40/80 | train_loss=0.0568 | train_acc=97.31% | test_acc=86.66% | test_f1=86.68%
+  epoch 60/80 | train_loss=0.0325 | train_acc=98.57% | test_acc=84.93% | test_f1=84.96%
+  epoch 80/80 | train_loss=0.0225 | train_acc=99.12% | test_acc=84.80% | test_f1=84.78%
+  DONE Super-Tiny GDN (Gated DeltaNet, 1L, d=16, 2H) in 140.21s | FP32=84.80% (11.66 KB) | INT8=84.70% (3.00 KB) | INT4=83.47% (1.59 KB) | INT2=34.98%
+  per-class recall (%): Walking=88.9%, Upstairs=86.6%, Downstairs=95.5%, Sitting=74.3%, Standing=68.2%, Lying=97.0%
+
+Merged tiny_seq results into /Users/torusmini/.gemini/antigravity/brain/e8f9396d-9fa3-4e8f-ac48-37de0ddaf510/scratch/mems_ai/results.json

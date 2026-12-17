@@ -1,0 +1,10 @@
+DecisionTree d=4                     acc=0.7414 f1=0.7388 params=51 bytes=136
+Logistic regression (24 feat.)       acc=0.8022 f1=0.8003 params=150 bytes=600
+Small MLP (24 feat., 32 hidden)      acc=0.7808 f1=0.7785 params=998 bytes=3992
+MLP on raw signal (384→128→64)       acc=0.8056 f1=0.8068 params=57926 bytes=231704
+Random forest (200 trees)            acc=0.7788 f1=0.7761 params=394686 bytes=1052496
+DT curve: [(1, 0.3627, 3), (2, 0.531, 5), (3, 0.7153, 9), (4, 0.7414, 17), (5, 0.7492, 33), (6, 0.7384, 63), (8, 0.7408, 155), (10, 0.7374, 295), (12, 0.7492, 417)]
+quant: {'int8': (0.8062, 57926), 'int4': (0.7808, 28963), 'int2': (0.2552, 14481), 'fp32': (0.8056, 231704)}
+top feats: [('mean_x', 0.32135113328970094), ('std_mag', 0.28783372246928357), ('mean_y', 0.24637974881655766), ('max_x', 0.14191927325052134), ('min_z', 0.0025161221739365726), ('std_z', 0.0)]
+runtime 1.9
+FIGS ZH OK

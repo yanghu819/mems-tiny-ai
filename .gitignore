@@ -1,0 +1,8 @@
+data/
+rehearsal_zh/
+__pycache__/
+*.pyc
+.DS_Store
+*.mp4
+20251203376_EST4800_AI_in_MEMS_Sensor.pptx
+slides/slide*.png
