@@ -1,0 +1,32 @@
+Timestamp: 2026-12-17 20:28:55 +08
+Platform: macOS-26.1-arm64-arm-64bit-Mach-O | Python 3.13.11 | PyTorch 2.15.0 | Device: mps
+UCI HAR Final Split: train=7352 (21 subjects), test=2947 (9 unseen subjects)
+Seasonal FM-TS Generator trained & sampled (5000, 3, 128) in 45.1s | mean=0.006 std=1.002
+
+--- Final Unbiased Test Results (9 Unseen Test Subjects, 2,947 Windows) ---
+  Pico FlowTS-TF d=4 (QAT INT2)        | p= 314 mem=  110B | Base=80.73% | Stream=68.92% | SLOT=84.76% | SLOT++=81.03% | 7.1s
+  Pico FlowTS-TF d=4 (QAT INT4)        | p= 314 mem=  184B | Base=87.48% | Stream=88.60% | SLOT=89.58% | SLOT++=89.41% | 6.9s
+    recall Base (%): Walking=96.4, Upstairs=79.2, Downstairs=94.5, Sitting=74.7, Standing=85.2, Lying=95.0
+    recall SLOT (%): Walking=97.6, Upstairs=80.5, Downstairs=95.5, Sitting=81.5, Standing=87.6, Lying=95.0
+  Pico FlowTS-GDN d=4 (QAT INT4)       | p= 352 mem=  206B | Base=87.21% | Stream=88.97% | SLOT=88.36% | SLOT++=88.67% | 23.9s
+  Nano FlowTS-TF d=8 (QAT INT2)        | p= 830 mem=  260B | Base=81.00% | Stream=69.73% | SLOT=84.36% | SLOT++=84.97% | 9.4s
+  Nano FlowTS-TF d=8 (QAT INT4)        | p= 830 mem=  460B | Base=88.67% | Stream=89.99% | SLOT=89.89% | SLOT++=89.11% | 7.4s
+    recall Base (%): Walking=94.8, Upstairs=84.1, Downstairs=99.5, Sitting=71.9, Standing=87.6, Lying=95.0
+    recall SLOT (%): Walking=96.6, Upstairs=84.7, Downstairs=99.5, Sitting=76.6, Standing=87.8, Lying=95.0
+  Nano FlowTS-GDN d=8 (QAT INT4)       | p= 954 mem=  528B | Base=88.77% | Stream=89.68% | SLOT=89.68% | SLOT++=89.11% | 25.5s
+    recall Base (%): Walking=95.6, Upstairs=84.5, Downstairs=98.3, Sitting=72.1, Standing=87.8, Lying=95.0
+    recall SLOT (%): Walking=95.4, Upstairs=86.8, Downstairs=98.3, Sitting=77.6, Standing=85.9, Lying=95.0
+  Nano FlowTS-TF d=8 (QAT INT8)        | p= 830 mem=  860B | Base=88.02% | Stream=89.79% | SLOT=89.48% | SLOT++=88.56% | 7.6s
+  Nano FlowTS-GDN d=8 (QAT INT8)       | p= 954 mem=  988B | Base=88.50% | Stream=89.48% | SLOT=89.18% | SLOT++=88.70% | 26.3s
+  Nano Dual-TF d=8 (No FM-TS, FP32)    | p= 830 mem= 3320B | Base=88.94% | Stream=90.80% | SLOT=90.57% | SLOT++=89.41% | 6.9s
+  Nano FlowTS-TF d=8 (+FM-TS, FP32)    | p= 830 mem= 3320B | Base=88.36% | Stream=90.09% | SLOT=89.51% | SLOT++=88.73% | 6.6s
+  Tiny FlowTS-TF d=16 (QAT INT8)       | p=2630 mem= 2684B | Base=87.68% | Stream=88.94% | SLOT=88.87% | SLOT++=88.23% | 7.6s
+    recall Base (%): Walking=97.0, Upstairs=83.4, Downstairs=96.7, Sitting=71.9, Standing=83.3, Lying=94.6
+    recall SLOT (%): Walking=97.6, Upstairs=86.6, Downstairs=96.4, Sitting=74.7, Standing=83.5, Lying=95.2
+  Tiny FlowTS-GDN d=16 (QAT INT8)      | p=3002 mem= 3060B | Base=87.85% | Stream=88.16% | SLOT=88.97% | SLOT++=88.70% | 25.4s
+
+--- PTQ vs QAT Comparison on Nano FlowTS-TF d=8 (830 params) ---
+  FP32 (3320B) | PTQ=88.36% | QAT Base=88.36% | QAT+SLOT=89.51%
+  INT8 ( 860B) | PTQ=88.39% | QAT Base=88.02% | QAT+SLOT=89.48%
+  INT4 ( 460B) | PTQ=85.88% | QAT Base=88.67% | QAT+SLOT=89.89%
+  INT2 ( 260B) | PTQ=27.32% | QAT Base=81.00% | QAT+SLOT=84.36%

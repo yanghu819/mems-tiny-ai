@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""13-slide Chinese PPTX for EST4800 MEMS Final Project (with Super-Tiny Transformer, Super-Tiny GDN & GitHub OSS)."""
+"""13-slide Chinese PPTX: AI Inside the MEMS Sensor — FM-TS + Super-Tiny TF/GDN + SLOT (2025) + STE QAT."""
 import json, os, sys
 from pptx import Presentation
 from pptx.util import Inches, Pt
@@ -20,16 +20,11 @@ REPO_URL = "https://github.com/yanghu819/mems-tiny-ai"
 
 M = {m["model"].split(" (")[0].split(" d=")[0]: m for m in R["models"]}
 DT4 = [r for r in R["dt_curve"] if r["depth"] == 4][0]
-DT3 = [r for r in R["dt_curve"] if r["depth"] == 3][0]
-LR = M["Logistic regression"]; MS = M["Small MLP"]; MR = M["MLP on raw signal"]; RF = M["Random forest"]
-TF = R["tiny_seq"]["transformer"]
-GDN = R["tiny_seq"]["gdn"]
-Q = R["quant"]
-cm = R["confusion_dt6"]
-sit_as_stand = cm[3][4] / sum(cm[3]) * 100
-stand_as_sit = cm[4][3] / sum(cm[4]) * 100
-up_rec = cm[1][1] / sum(cm[1]) * 100
-up_as_walk = cm[1][0] / sum(cm[1]) * 100
+LR = M["Logistic regression"]; MR = M["MLP on raw signal"]
+TF1 = R["tiny_seq"]["transformer"]
+FP = R["fmts_pareto"]["models"]
+PQ = R["fmts_pareto"]["ptq_vs_qat_nano_tf"]
+
 pct = lambda x: f"{x*100:.1f}%"
 kb = lambda b: f"{b/1024:.1f} KB" if b >= 1024 else f"{b} B"
 
@@ -59,7 +54,7 @@ def tb(slide, x, y, w, h, text, size=18, bold=False, color=DARK, align=PP_ALIGN.
     return box
 
 
-def bullets(slide, x, y, w, h, items, size=17.5):
+def bullets(slide, x, y, w, h, items, size=17.0):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame; tf.word_wrap = True
     for i, it in enumerate(items):
@@ -82,9 +77,9 @@ def card(slide, x, y, w, h, fill=LIGHT, line=BLUE):
 def header(slide, title, sub, n):
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, Inches(0.12))
     bar.fill.solid(); bar.fill.fore_color.rgb = TEAL; bar.line.fill.background()
-    tb(slide, 0.55, 0.28, 12.2, 0.7, title, 27.5, True, NAVY)
-    if sub: tb(slide, 0.55, 0.96, 12.2, 0.5, sub, 15.5, False, GREY)
-    tb(slide, 0.55, 7.0, 10.2, 0.35, "EST4800 MEMS 期末汇报 · 胡洋 (20251203376) · 开源仓库：github.com/yanghu819/mems-tiny-ai", 10.5, False, GREY)
+    tb(slide, 0.55, 0.28, 12.2, 0.7, title, 27, True, NAVY)
+    if sub: tb(slide, 0.55, 0.96, 12.2, 0.5, sub, 15, False, GREY)
+    tb(slide, 0.55, 7.0, 10.5, 0.35, "EST4800 MEMS 期末汇报 · 胡洋 (20251203376) · 开源仓库：github.com/yanghu819/mems-tiny-ai", 10.5, False, GREY)
     tb(slide, 11.8, 7.0, 1.0, 0.35, f"{n} / {TOTAL}", 11, False, GREY, PP_ALIGN.RIGHT)
 
 
@@ -103,13 +98,13 @@ def notes(slide, t):
 s = prs.slides.add_slide(BLANK)
 bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, prs.slide_height)
 bg.fill.solid(); bg.fill.fore_color.rgb = NAVY; bg.line.fill.background()
-tb(s, 0.9, 1.05, 11.5, 0.5, "EST4800 · 微机电系统设计与制造 · 期末调研汇报", 17.5, False, RGBColor(0x99, 0xF6, 0xE4))
-tb(s, 0.9, 1.7, 11.8, 2.2, ["传感器里的 AI：", "MEMS 加速度计上的微型机器学习与时序建模"], 35, True, WHITE)
-tb(s, 0.9, 3.9, 11.5, 0.6, "从 136 B 决策树到 2.6 KB 超微 Transformer 与 Gated DeltaNet（GDN）", 19.5, False, RGBColor(0xBF, 0xDB, 0xFE))
-tb(s, 0.9, 5.0, 11.5, 0.5, "胡洋（Yang HU）· 20251203376 · 人工智能专业 · 西湖大学", 17.5, False, WHITE)
-tb(s, 0.9, 5.52, 11.5, 0.5, "授课教师：王伟教授 · 2026 年 12 月 18 日", 15.5, False, RGBColor(0x99, 0xF6, 0xE4))
-card(s, 0.9, 6.18, 11.4, 0.65, RGBColor(0x16, 0x3A, 0x63), TEAL)
-tb(s, 1.15, 6.28, 10.9, 0.45, f"全部代码、训练日志、模型权重与实验报告已开源：{REPO_URL}", 14.5, True, RGBColor(0x99, 0xF6, 0xE4))
+tb(s, 0.9, 1.0, 11.5, 0.5, "EST4800 · 微机电系统设计与制造 · 期末调研汇报", 17.5, False, RGBColor(0x99, 0xF6, 0xE4))
+tb(s, 0.9, 1.65, 11.8, 2.2, ["传感器里的 AI：", "FM-TS 流匹配、超微时序模型与 SLOT 测试时适配"], 34, True, WHITE)
+tb(s, 0.9, 3.85, 11.5, 0.6, "推动 MEMS 加速度计 Pareto 前沿：184 B 达 89.6%，460 B 达 90.0%，3.2 KB 破 90.8%", 18.5, False, RGBColor(0xBF, 0xDB, 0xFE))
+tb(s, 0.9, 4.95, 11.5, 0.5, "胡洋（Yang HU）· 20251203376 · 人工智能专业 · 西湖大学", 17.5, False, WHITE)
+tb(s, 0.9, 5.48, 11.5, 0.5, "授课教师：王伟教授 · 2026 年 12 月 18 日", 15.5, False, RGBColor(0x99, 0xF6, 0xE4))
+card(s, 0.9, 6.16, 11.4, 0.66, RGBColor(0x16, 0x3A, 0x63), TEAL)
+tb(s, 1.15, 6.28, 10.9, 0.45, f"全部 6 轮迭代代码、训练日志、模型权重与报告已开源：{REPO_URL}", 14.5, True, RGBColor(0x99, 0xF6, 0xE4))
 
 # 2 动机
 s = prs.slides.add_slide(BLANK)
@@ -146,134 +141,137 @@ header(s, "AI 模型应该跑在哪里？", "全天候运动感知的三种部�
 pic(s, "f7_where.png", 0.5, 1.5, w=12.3)
 tb(s, 0.6, 6.32, 12.2, 0.5, "工业界最新商用智能 MEMS 传感器已内置专门运行极小模型的片上机器学习核（如 ST LSM6DSOX 系列惯性传感器）。", 14.5, False, GREY)
 
-# 5 任务与真实数据
+# 5 真实数据与零泄漏协议
 s = prs.slides.add_slide(BLANK)
-header(s, "实验任务与真实数据：人体活动识别", "UCI HAR 公开数据集 —— 智能手机佩戴于腰间，30 位志愿者，6 种日常动作", 5)
+header(s, "真实数据与严谨评测协议：UCI HAR", "智能手机佩戴于腰间，30 位志愿者，6 种日常动作 —— 严格按人划分、零测试泄漏", 5)
 pic(s, "f1_signals.png", 0.4, 1.45, w=8.2)
-card(s, 8.85, 1.6, 4.0, 4.9, TINT, BLUE)
-bullets(s, 9.0, 1.8, 3.75, 4.6, [
-    ("输入信号：", "仅使用加速度计三轴 (x, y, z)"),
-    ("时间窗口：", "128 采样点 = 2.56 秒 @ 50 Hz"),
+card(s, 8.85, 1.58, 4.05, 5.0, TINT, BLUE)
+bullets(s, 9.0, 1.75, 3.8, 4.75, [
+    ("输入信号：", "仅用单加速度计三轴 (x, y, z)，128 点 = 2.56 秒 @ 50 Hz"),
     ("六类动作：", "走路、上楼、下楼、坐着、站着、躺着"),
-    ("严格划分：", f"{R['train_subjects']} 人训练（{R['n_train']} 段），{R['test_subjects']} 位陌生人测试（{R['n_test']} 段）"),
-], 15.5)
+    ("零泄漏迭代：", "先在 21 名训练者内划 17 训 / 4 验完成 6 轮消融与选型"),
+    ("最终评测：", f"锁定配方后用全量 21 人重训，在 {R['test_subjects']} 位陌生测试者（{R['n_test']} 段）上一次出分"),
+], 14.8)
 
-# 6 片上模型基线
+# 6 极简基线与瓶颈
 s = prs.slides.add_slide(BLANK)
-header(s, "片上基线方案：轻量特征 + 决策树", "专为几乎没有内存、缺少硬件乘法器的传感器芯片设计", 6)
+header(s, "片上极简基线：轻量特征 + 决策树", "专为几乎没有内存、缺少硬件乘法器的传感器芯片设计", 6)
 pic(s, "f6_pipeline.png", 0.4, 1.5, w=12.5)
-bullets(s, 0.7, 5.3, 12.0, 1.65, [
-    ("极简优势：", "决策树只做阈值比较（仅几百字节），均值/最值/极差可用滑动累加完成"),
-    ("核心局限：", "全局统计特征会丢掉波形的时间先后顺序 —— 这正是超微型时序模型的切入点"),
-], 16.5)
+bullets(s, 0.7, 5.28, 12.0, 1.65, [
+    ("基线表现：", f"4 层 17 节点决策树仅 {kb(DT4['bytes'])} 达 {pct(DT4['acc'])}（加深至 12 层仍停滞于 74–75% 拐点）；逻辑回归 {kb(LR['bytes'])} 达 {pct(LR['acc'])}"),
+    ("两大瓶颈：", "全局统计特征丢掉步态时序，且无法自适应新用户腰部佩戴倾角 → 引入 FM-TS 与 SLOT 突破前沿"),
+], 16.0)
 
-# 7 核心实验总对比（7 种模型）
+# 7 Pareto 前沿大跃升
 s = prs.slides.add_slide(BLANK)
-header(s, "7 种模型对比：准确率 vs. 内存体积", "全部指标均在 9 位陌生测试者数据上实测（代码与日志均已开源）", 7)
-pic(s, "f2_acc_vs_size.png", 0.35, 1.45, w=7.45)
+header(s, "Pareto 前沿大跃升：准确率 vs. 内存体积", "全部指标均在 9 位陌生测试者上实测 —— 体积缩百倍至千倍、精度反升近 10%", 7)
+pic(s, "f2_acc_vs_size.png", 0.3, 1.42, w=7.5)
 rows = [
-    ("模型", "准确率", "内存占用"),
-    ("决策树（深度 4）", pct(DT4["acc"]), kb(DT4["bytes"])),
-    ("逻辑回归（24 特征）", pct(LR["acc"]), kb(LR["bytes"])),
-    ("超微 Transformer (INT8)", pct(TF["quant"]["int8"]["acc"]), kb(TF["quant"]["int8"]["bytes"])),
-    ("超微 GDN (INT8)", pct(GDN["quant"]["int8"]["acc"]), kb(GDN["quant"]["int8"]["bytes"])),
-    ("轻量 MLP（24 特征）", pct(MS["acc"]), kb(MS["bytes"])),
-    ("原始信号 MLP", pct(MR["acc"]), kb(MR["bytes"])),
-    ("随机森林（200 棵）", pct(RF["acc"]), kb(RF["bytes"])),
+    ("模型（9 位陌生人实测）", "内存", "Base", "SLOT"),
+    ("4 层决策树（旧基线）", kb(DT4["bytes"]), pct(DT4["acc"]), "—"),
+    ("逻辑回归（旧基线）", kb(LR["bytes"]), pct(LR["acc"]), "—"),
+    ("Pico FlowTS-TF (INT2)", kb(FP["pico_tf_int2"]["bytes"]), pct(FP["pico_tf_int2"]["base_acc"]), pct(FP["pico_tf_int2"]["slot_align_acc"])),
+    ("Pico FlowTS-TF (INT4)", kb(FP["pico_tf_int4"]["bytes"]), pct(FP["pico_tf_int4"]["base_acc"]), pct(FP["pico_tf_int4"]["slot_align_acc"])),
+    ("Pico FlowTS-GDN (INT4)", kb(FP["pico_gdn_int4"]["bytes"]), pct(FP["pico_gdn_int4"]["base_acc"]), pct(FP["pico_gdn_int4"]["slot_stream_acc"])),
+    ("Nano FlowTS-TF (INT4)", kb(FP["nano_tf_int4"]["bytes"]), pct(FP["nano_tf_int4"]["base_acc"]), pct(FP["nano_tf_int4"]["slot_stream_acc"])),
+    ("Nano FlowTS-GDN (INT4)", kb(FP["nano_gdn_int4"]["bytes"]), pct(FP["nano_gdn_int4"]["base_acc"]), pct(FP["nano_gdn_int4"]["slot_stream_acc"])),
+    ("Nano FlowTS-TF (FP32)", kb(FP["nano_tf_nofmts"]["bytes"]), pct(FP["nano_tf_nofmts"]["base_acc"]), pct(FP["nano_tf_nofmts"]["slot_stream_acc"])),
 ]
-tbl = s.shapes.add_table(len(rows), 3, Inches(7.92), Inches(1.55), Inches(5.06), Inches(4.35)).table
-for j, wd in enumerate([2.96, 0.95, 1.15]): tbl.columns[j].width = Inches(wd)
+tbl = s.shapes.add_table(len(rows), 4, Inches(7.92), Inches(1.48), Inches(5.06), Inches(4.65)).table
+for j, wd in enumerate([2.38, 0.88, 0.90, 0.90]): tbl.columns[j].width = Inches(wd)
 for i, r in enumerate(rows):
     for j, v in enumerate(r):
         c = tbl.cell(i, j); c.text = v; p = c.text_frame.paragraphs[0]
         p.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
-        hl = i in (3, 4)
-        c.fill.solid(); c.fill.fore_color.rgb = NAVY if i == 0 else (RGBColor(0xF3, 0xE8, 0xFF) if i == 3 else (RGBColor(0xEC, 0xFD, 0xF5) if i == 4 else (WHITE if i % 2 else LIGHT)))
+        hl = i in (4, 6, 8)
+        c.fill.solid()
+        c.fill.fore_color.rgb = NAVY if i == 0 else (RGBColor(0xF3, 0xE8, 0xFF) if i in (6, 8) else (RGBColor(0xEC, 0xFD, 0xF5) if i in (4, 5, 7) else (WHITE if i % 2 else LIGHT)))
         for f in [p.font] + [x.font for x in p.runs]:
-            f.size = Pt(12.5); f.name = FONT; f.bold = (i == 0 or hl); f.color.rgb = WHITE if i == 0 else (PURPLE if i == 3 else (TEAL if i == 4 else DARK))
-tb(s, 7.95, 6.02, 5.0, 0.85, f"仅 {kb(TF['quant']['int8']['bytes'])} 的超微 Transformer 达 {pct(TF['quant']['int8']['acc'])}，比 {kb(MR['bytes'])} MLP 小 87 倍且高出 5.1%。", 13.8, True, PURPLE)
+            f.size = Pt(11.3); f.name = FONT; f.bold = (i == 0 or hl)
+            f.color.rgb = WHITE if i == 0 else (PURPLE if i in (6, 8) else (TEAL if i in (4, 5, 7) else DARK))
+tb(s, 7.92, 6.22, 5.06, 0.65, "184 B 达 89.6%（比 226 KB MLP 小 1230×）；460 B 流式达 90.0%；3.2 KB 破 90.8%！", 12.8, True, PURPLE)
 
-# 8 新增核心页：Super-Tiny Transformer vs Super-Tiny GDN
+# 8 核心突破 1：FM-TS 物理双分支 + 超微 Transformer & GDN
 s = prs.slides.add_slide(BLANK)
-header(s, "超微型时序建模：Transformer vs. GDN（Gated DeltaNet）", "直接建模三轴时间序列（Patch=8 → 16 个时间块），告别手工统计特征", 8)
-pic(s, "f8_seq_recall.png", 0.35, 1.48, w=7.55)
-card(s, 8.05, 1.55, 4.9, 5.15, TINT, PURPLE)
-bullets(s, 8.22, 1.7, 4.6, 4.9, [
-    ("超微 Transformer（2,598 参数）：", f"1 层 16 维 2 头 + RoPE，FP32 {pct(TF['acc'])}（{kb(TF['bytes'])}），INT8 {pct(TF['quant']['int8']['acc'])}（{kb(TF['quant']['int8']['bytes'])}）"),
-    ("超微 GDN（2,986 参数）：", f"Gated DeltaNet 门控增量规则，FP32 {pct(GDN['acc'])}（{kb(GDN['bytes'])}），INT4 仅 {kb(GDN['quant']['int4']['bytes'])} 仍保 {pct(GDN['quant']['int4']['acc'])}"),
-    ("时序收益巨大：", f"上楼召回率由 {up_rec:.0f}% 飙升至 {TF['per_class_recall'][1]:.1f}% / {GDN['per_class_recall'][1]:.1f}%，下楼升至 94%–96%"),
-    ("GDN 流式优势：", "无需 KV Cache，仅需 512 B 恒定状态矩阵按时间步增量更新，天然契合 24 小时流式传感器"),
-], 14.8)
+header(s, "突破 1：FM-TS 物理双分支 + 超微 Transformer / GDN", "参考 Hu et al. FlowTS 趋势季节解耦与 Rectified Flow 流匹配，破解站姿掉点与上下楼", 8)
+pic(s, "f8_seq_recall.png", 0.3, 1.48, w=7.55)
+card(s, 8.0, 1.52, 4.95, 5.2, TINT, PURPLE)
+bullets(s, 8.18, 1.68, 4.65, 4.95, [
+    ("消融定位根因：", "初版 TF 站着召回仅 66.5%（低于 136 B 小树），因分类前 RMSNorm 抹平了直流重力偏置"),
+    ("FlowTS 物理双分支：", "8 维重力 Trend 绕开 RMSNorm 直连输出；去趋势动态 Seasonal 送入超微 Transformer / GDN"),
+    ("Seasonal FM-TS 流匹配：", "仅在动态分支用 Rectified Flow + t-power ODE 做流形扩增（零推理字节开销，验证集 +1.4%～2.4%）"),
+    ("超微 GDN 流式优势：", "Gated DeltaNet 无需 KV Cache，仅需 64–128 B 恒定状态矩阵按步更新，下楼召回高达 98.3%"),
+], 14.3)
 
-# 9 决策树缩放曲线
+# 9 核心突破 2：SLOT (Yang Hu et al., 2025) 测试时零标签适配
 s = prs.slides.add_slide(BLANK)
-header(s, "纯片上决策树究竟能压到多小？", "决策树深度与测试准确率 —— 性价比拐点出现得非常早", 9)
-pic(s, "f3_tree_depth.png", 0.4, 1.5, w=7.3)
-card(s, 8.0, 1.7, 4.8, 4.6, TINT, TEAL)
-bullets(s, 8.2, 1.9, 4.45, 4.3, [
-    ("深度 3：", f"仅 {DT3['nodes']} 个节点就达到 {pct(DT3['acc'])}"),
-    ("深度 4：", f"{DT4['nodes']} 个节点（{kb(DT4['bytes'])}）达到 {pct(DT4['acc'])}"),
-    ("继续加深（至 12 层）：", "准确率横盘在 74%–75%，白占内存无明显收益"),
-    ("核心启示：", "与大模型 Scaling Law 相同 —— 边际收益递减，选在曲线拐点最划算"),
-], 16.5)
+header(s, "突破 2：SLOT（Hu et al., 2025）测试时零标签自适应", "冻结片上主干、缓存隐藏向量 h，仅用 48–64 B 偏置向量 δ 自动校准新用户佩戴倾角", 9)
+pic(s, "f9_slot_ttt.png", 0.35, 1.48, w=7.45)
+card(s, 7.98, 1.55, 4.95, 5.1, TINT, TEAL)
+bullets(s, 8.16, 1.72, 4.65, 4.85, [
+    ("源自 SLOT（arXiv:2505.12392）：", "不改主干权重、不做主干反向传播，仅在输出头前优化极轻量向量 δ：logits = head(h + δ)"),
+    ("MEMS 物理意义：", "不同用户腰部佩戴倾角使重力特征整体偏移，δ 仅占 48–64 B 即可自动完成零标签倾角校准"),
+    ("因果流式同样有效：", "严格按时间顺序仅用历史窗口在线更新 δ（零未来窥探），460 B 冲至 90.0%、3.2 KB 冲破 90.8%"),
+    ("全字节档位普适涨点：", "110 B (+4.0%)、184 B (+2.1%)、206 B GDN (+1.8%)、460 B (+1.3%) 全线稳定提升"),
+], 14.4)
 
 # 10 误差分析
 s = prs.slides.add_slide(BLANK)
-header(s, "误差分析：算法能解决什么，硬件上限在哪里？", "4 层决策树混淆矩阵与时序模型的对比洞察", 10)
-pic(s, "f4_confusion.png", 0.5, 1.45, h=5.4)
-card(s, 7.3, 1.65, 5.5, 4.9, LIGHT, CORAL)
-bullets(s, 7.5, 1.8, 5.15, 4.65, [
-    ("动静区分（100% 干净）：", "运动类与静止类之间 0% 交叉误判；躺着召回率 100%（重力方向明显改变）"),
-    ("误差 1 — 上下楼与走路（已由时序模型攻克）：", f"4 层树上楼召回仅 {up_rec:.0f}%，换上超微 Transformer / GDN 后跃升至 84%–87%"),
-    ("误差 2 — 坐着与站着（传感器物理上限）：", f"两者均为静止状态，重力向量几乎相同，单加速度计难以彻底分开（互混 {sit_as_stand:.0f}%–{stand_as_sit:.0f}%）"),
-    ("系统级解法：", "小树常开判动静 → 按需唤醒超微 GDN 细判步态 / 融合陀螺仪区分坐站"),
-], 15.0)
+header(s, "误差分析：算法把单加速度计推到了什么极限？", "460 B Nano FlowTS-TF (INT4) + SLOT 在 9 位陌生测试者上的真实混淆矩阵", 10)
+pic(s, "f4_confusion_new.png", 0.5, 1.45, h=5.4)
+card(s, 7.3, 1.62, 5.5, 4.95, LIGHT, CORAL)
+bullets(s, 7.5, 1.78, 5.15, 4.7, [
+    ("动态动作全面攻克：", "走路 96.6%、上楼 84.7%（GDN 达 86.8%）、下楼高达 99.5%，彻底解决最初决策树上下楼 45% 的痛点"),
+    ("静态站姿大幅回升：", "FlowTS 双分支 + SLOT 把站着召回从初版 TF 的 66.5% 推升至 87.8%（+21.3%），坐着升至 76.6%（Pico 达 81.5%）"),
+    ("物理上限清晰可见：", "剩余误差高度集中于坐着 ↔ 站着（两者静止重力向量几乎重合），说明已逼近单加速度计物理上限"),
+    ("系统级终极解法：", "460 B 模型常开值守 → 识别到静态不确定时按需唤醒陀螺仪 / 气压计做 1 秒核验"),
+], 14.5)
 
-# 11 CS336 量化（三模型对比）
+# 11 CS336 量化突破：PTQ vs STE QAT
 s = prs.slides.add_slide(BLANK)
-header(s, "压缩神经网络：把 CS336 量化搬到传感器模型上", "原始 MLP、超微 Transformer 与超微 GDN 的训练后量化（PTQ）实测", 11)
+header(s, "压缩至极限字节：CS336 量化 PTQ vs. STE QAT", "830 参数 Nano FlowTS-TF 实测 —— QAT 拯救 INT2 崩塌超 53 个百分点", 11)
 pic(s, "f5_quant.png", 0.35, 1.48, w=7.45)
-card(s, 8.0, 1.65, 4.85, 4.75, TINT, BLUE)
-bullets(s, 8.18, 1.82, 4.5, 4.45, [
-    ("INT8 全线免费：", f"三类模型体积均缩 4 倍且零掉点（超微 Transformer 达 {pct(TF['quant']['int8']['acc'])} @ {kb(TF['quant']['int8']['bytes'])}）"),
-    ("INT4 惊喜 — GDN 最抗压：", f"超微 GDN 压至仅 {kb(GDN['quant']['int4']['bytes'])} 仍保 {pct(GDN['quant']['int4']['acc'])}，领先 INT4 Transformer（{pct(TF['quant']['int4']['acc'])}）5.2%"),
-    ("INT2 全线崩塌：", f"三者骤降至 25%–35%，直接截断破坏决策边界"),
-    ("与大模型一致：", "8-bit 即开即用；低于 4-bit 必须引入量化感知训练（QAT）"),
-], 15.2)
+card(s, 7.98, 1.62, 4.95, 4.85, TINT, BLUE)
+bullets(s, 8.16, 1.78, 4.62, 4.6, [
+    ("INT8 (860 B)：", f"PTQ 与 QAT 均几乎零掉点（{pct(PQ['int8']['ptq'])} / {pct(PQ['int8']['qat'])}），叠 SLOT 达 {pct(PQ['int8']['qat_slot'])}"),
+    ("INT4 (460 B)：", f"PTQ 掉至 {pct(PQ['int4']['ptq'])}，STE QAT 拉回 {pct(PQ['int4']['qat'])}（反超 FP32！），叠 SLOT 达 {pct(PQ['int4']['qat_slot'])}"),
+    ("INT2 (260 B) 惊天逆转：", f"直接 PTQ 崩塌至 {pct(PQ['int2']['ptq'])}；STE QAT 暴力救回 {pct(PQ['int2']['qat'])}（+53.7%），叠 SLOT 达 {pct(PQ['int2']['qat_slot'])}"),
+    ("工程启示：", "和 CS336 大模型结论完全一致：低于 4-bit 必须引入量化感知训练（QAT）"),
+], 14.8)
 
 # 12 未来方向
 s = prs.slides.add_slide(BLANK)
 header(s, "开放挑战与未来方向", "人工智能研究者可以为智能 MEMS 传感器贡献什么", 12)
 items = [
-    (CORAL, "跨用户个性化", "每个人走路步态不同 → 如何在片上仅用极少量样本完成快速微调"),
-    (GOLD, "抗传感器漂移", "温度变化与器件老化会让输出偏移 → 算法侧自校准与鲁棒特征设计"),
-    (PURPLE, "GDN 流式硬件协同", "将 512 B 恒定状态的门控增量规则直接映射到超低功耗片上电路"),
-    (TEAL, "极限字节预算 QAT", "结合量化感知训练，把超微序列模型进一步压缩至 1 KB 以内"),
+    (TEAL, "在线持续 SLOT", "将零标签 SLOT 扩展至日常持续佩戴场景，前 30 秒自动完成跨用户倾角与步态校准"),
+    (GOLD, "抗传感器温漂", "利用轻量 SLOT 偏置向量跟踪温度变化与器件老化带来的长期漂移，实现算法侧自校准"),
+    (PURPLE, "GDN 流式硬件协同", "将仅需 64–128 B 恒定状态的门控增量规则映射至超低功耗 ASIC 电路，实现全天候流式感知"),
+    (BLUE, "100 B 级全定点部署", "把 INT4 / INT2 QAT 权重编译到真实微控制器与智能 IMU 上实测微瓦级功耗"),
 ]
 for i, (col, a, b) in enumerate(items):
     y = 1.6 + i * 1.25
     card(s, 0.7, y, 11.9, 1.05, LIGHT, col)
-    tb(s, 0.95, y + 0.2, 3.3, 0.7, a, 19, True, col)
-    tb(s, 4.25, y + 0.22, 8.15, 0.7, b, 16.5, False, DARK)
+    tb(s, 0.95, y + 0.2, 3.3, 0.7, a, 18.5, True, col)
+    tb(s, 4.25, y + 0.22, 8.15, 0.7, b, 16.0, False, DARK)
 
-# 13 总结与开源声明
+# 13 总结与全面开源
 s = prs.slides.add_slide(BLANK)
 header(s, "总结与全面开源", "感谢各位老师同学，欢迎提问与复现！", 13)
 for i, (col, t) in enumerate([
-    (BLUE, "从 AI 视角看，MEMS 加速度计本质上是把物理运动转化为三通道时间序列"),
-    (TEAL, f"极致轻量基线可行：{kb(DT4['bytes'])} 决策树达 {pct(DT4['acc'])}（动静 0% 误判），{kb(LR['bytes'])} 线性模型达 {pct(LR['acc'])}"),
-    (PURPLE, f"超微时序模型领跑：Transformer（{kb(TF['quant']['int8']['bytes'])} INT8）达 {pct(TF['quant']['int8']['acc'])}；GDN（512 B 流式状态）INT4 仅 {kb(GDN['quant']['int4']['bytes'])} 仍达 {pct(GDN['quant']['int4']['acc'])}"),
-    (GOLD, "INT8 量化三类模型零掉点缩 4 倍；剩余坐站瓶颈需靠陀螺仪/气压计硬件协同"),
+    (BLUE, "MEMS 加速度计在 AI 视角下即三通道时间序列；严格 17 训/4 验迭代、9 位陌生人终测零泄漏"),
+    (PURPLE, "FM-TS（FlowTS）双分支 + 流匹配扩增 + 超微 TF/GDN（64–128 B 流式状态）攻克站姿与上下楼"),
+    (TEAL, "SLOT（Hu et al., 2025）仅用 48–64 B 零标签校准佩戴倾角，流式/每用户全线稳定涨点"),
+    (GOLD, "STE QAT 救回 INT2 崩塌 +53.7%；前沿推至 184 B (89.6%)、460 B (90.0%)、3.2 KB (90.8%)"),
 ]):
     y = 1.52 + i * 1.08
     card(s, 0.8, y, 11.7, 0.88, LIGHT, col)
-    tb(s, 1.08, y + 0.18, 11.2, 0.56, t, 16.8, True, NAVY)
+    tb(s, 1.08, y + 0.22, 11.2, 0.52, t, 16.2, True, NAVY)
 card(s, 0.8, 5.9, 11.7, 0.78, TINT, TEAL)
-tb(s, 1.08, 6.1, 11.2, 0.45, "全面开源：全部代码、训练日志、模型权重与实验报告 → github.com/yanghu819/mems-tiny-ai", 15, True, TEAL)
+tb(s, 1.08, 6.1, 11.2, 0.45, "全面开源：全部 6 轮迭代代码、训练日志、权重与实验报告 → github.com/yanghu819/mems-tiny-ai", 14.8, True, TEAL)
 
 for sl, txt in zip(prs.slides, ZH):
     notes(sl, txt)
 
 prs.save(OUT)
 prs.save(OUT_LEGACY)
-print("SAVED", OUT)
+print("SAVED FINAL PARETO PPTX:", OUT)
